@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>TacticalRespawn</AssemblyName>
+    <RootNamespace>TacticalRespawn</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- УКАЖИТЕ ПУТЬ К ПАПКЕ С ИГРОЙ SPT 5 -->
+    <SptDir>C:/Games/SPT</SptDir>
+    <BepInExDir>$(SptDir)/BepInEx</BepInExDir>
+    <InteropDir>$(BepInExDir)/interop</InteropDir>
+  </PropertyGroup>
+
+ <ItemGroup>
+    <!-- BepInEx 6 IL2CPP и Harmony -->
+    <Reference Include="$(BepInExDir)/core/BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExDir)/core/Il2CppInterop.Runtime.dll" Private="false" />
+
+    <!-- Все игровые сборки из interop, кроме конфликтующих системных -->
+    <Reference Include="$(InteropDir)/*.dll"
+               Exclude="$(InteropDir)/System*.dll;$(InteropDir)/mscorlib.dll;$(InteropDir)/netstandard.dll;$(InteropDir)/Mono*.dll"
+               Private="false" />
+  </ItemGroup>
+
+  <!-- Автоматическое копирование готового DLL в BepInEx/plugins после сборки -->
+  <Target Name="CopyToPlugins" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExDir)/plugins" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
