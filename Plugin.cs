@@ -12,13 +12,15 @@ namespace TacticalRespawn
     {
         public const string PluginGuid = "com.krio.tacticalrespawn";
         public const string PluginName = "TacticalRespawn";
-        public const string PluginVersion = "1.1.0";
+        public const string PluginVersion = "1.2.0";
 
         internal static new ManualLogSource Log;
         internal static ConfigEntry<bool> EnableTacticalRespawn;
         internal static ConfigEntry<bool> TeleportToInitialSpawn;
         internal static ConfigEntry<bool> PreferTeammateOverInitialSpawn;
         internal static ConfigEntry<float> CriticalHpThreshold;
+        internal static ConfigEntry<float> SpawnRegenPerSecond;
+        internal static ConfigEntry<float> TeammateRegenPerSecond;
 
         private Harmony _harmony;
 
@@ -30,14 +32,14 @@ namespace TacticalRespawn
                 "General",
                 "Enable Tactical Respawn",
                 true,
-                "Перехватывает критический или летальный урон, восстанавливает здоровье и возвращает в бой."
+                "Перехватывает критический или летальный урон, запускает регенерацию и возвращает в бой."
             );
 
             TeleportToInitialSpawn = Config.Bind(
                 "General",
                 "Teleport To Initial Spawn",
                 true,
-                "Переносить персонажа на место высадки при критическом ранении или смерти."
+                "Переносить персонажа при критическом ранении или смерти."
             );
 
             PreferTeammateOverInitialSpawn = Config.Bind(
@@ -52,9 +54,29 @@ namespace TacticalRespawn
                 "Critical HP Threshold",
                 5.0f,
                 new ConfigDescription(
-                    "Порог HP головы или груди, при падении ниже которого срабатывает экстренный перенос на высадку (1 = только при летальном уроне).",
-                                      new AcceptableValueRange<float>(1.0f, 35.0f)
+                    "Порог HP головы или груди, при падении ниже которого срабатывает экстренный перенос.",
+                    new AcceptableValueRange<float>(1.0f, 35.0f)
                 )
+            );
+
+            SpawnRegenPerSecond = Config.Bind(
+                "Regeneration",
+                "Spawn Regen Rate (HP/sec)",
+                                              10.0f,
+                                              new ConfigDescription(
+                                                  "Скорость регенерации здоровья (HP в секунду) при переносе на точку высадки.",
+                                                                    new AcceptableValueRange<float>(0.5f, 100.0f)
+                                              )
+            );
+
+            TeammateRegenPerSecond = Config.Bind(
+                "Regeneration",
+                "Teammate Regen Rate (HP/sec)",
+                                                 2.0f,
+                                                 new ConfigDescription(
+                                                     "Скорость регенерации здоровья (HP в секунду) при переносе к союзнику.",
+                                                                       new AcceptableValueRange<float>(0.5f, 100.0f)
+                                                 )
             );
 
             _harmony = new Harmony(PluginGuid);
